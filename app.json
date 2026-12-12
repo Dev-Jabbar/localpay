@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "naira-charge",
-    "slug": "naira-charge",
+    "name": "LocalPay",
+    "slug": "localpay",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "naira-charge",
+    "scheme": "localpay",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -19,7 +19,7 @@
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.naira_charge"
+      "package": "com.localpay.app"
     },
     "web": {
       "output": "static",

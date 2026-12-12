@@ -5,6 +5,7 @@ import { Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React from 'react'
 import { appStyles } from '@/constants/app-styles'
+import { NairaAmount } from '@/components/naira-amount'
 
 export default function HomeScreen() {
   return (
@@ -19,6 +20,7 @@ export default function HomeScreen() {
             URL <Text style={{ fontWeight: 'bold' }}>{AppConfig.identity.uri}</Text>
           </Text>
         </View>
+        <NairaAmount />
         <AccountFeatureIndex />
         <NetworkFeatureIndex />
       </View>
