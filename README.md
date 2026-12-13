@@ -1,106 +1,85 @@
-# Example Expo app with Seeker Connect
+# LocalPay
 
-This is an example of how to use [`@solana-mobile/seeker-connect-react-native`](https://www.npmjs.com/package/@solana-mobile/seeker-connect-react-native) with Expo. `components/seeker-wallet-provider.tsx` wraps it in a React provider and builds transactions with [`@solana/kit`](https://www.npmjs.com/package/@solana/kit); the RPC client and the cluster definitions come from [`@wallet-ui/react-native-kit`](https://www.npmjs.com/package/@wallet-ui/react-native-kit).
+**Price in your money. Pay in USDC.**
 
-## Reset the project
+LocalPay is an Android app for a seller who thinks in local currency and a buyer who holds USDC. The seller types a price (for example ₦1500), the app converts it at the live rate and shows a Solana Pay QR code, and the buyer scans it and pays from their own wallet. It runs on **Solana devnet** with test tokens, not real money.
 
-The account and network screens are here to demonstrate the SDK, not to be built on. When you are ready to start your own app, strip them out:
+**[Download the APK](https://github.com/Dev-Jabbar/localpay/releases/latest/download/localpay.apk)** (about 162 MB)
+
+## Screenshots
+
+| Sell | Pay | Receipt |
+|---|---|---|
+| ![Sell](docs/screenshots/sell.png) | ![Pay](docs/screenshots/pay.png) | ![Receipt](docs/screenshots/receipt.png) |
+
+## What it does
+
+- Prices in NGN, USD, EUR, GBP, CNY or INR
+- Seller QR code that can be saved to the phone or sent to a buyer
+- Buyer can scan with the camera, pick a saved QR from photos, or paste the payment link
+- Payment screen showing the amount, currency, rate and both addresses before paying
+- Buyer receipt with amount, rate, time and transaction signature
+- Wallet tab showing the value of your devnet SOL at the live price
+- Short in-app tutorial
+
+## How Coingecko API is used
+
+The exchange rate is the core of the app: without it there is no USDC amount and no QR code.
+
+- The app calls a small proxy ([`proxy/worker.js`](proxy/worker.js), a Cloudflare Worker). The proxy calls CoinGecko Pro `/simple/price` for `usd-coin` and `solana` in the chosen currency.
+- The API key is stored only as a Worker secret. It is not in the app or in this repository.
+- The proxy caches each currency for 30 seconds.
+- The rate is written into the payment QR, so the buyer sees the rate the price was converted at.
+- "Data by Coingecko API" is shown where the data appears.
+
+## How Solana Mobile is used
+
+- Built from the `expo-kit-minimal` template as a native Android app (Expo and React Native).
+- Seeker Connect handles connecting the wallet, sign in, message signing and sending transactions.
+- The QR code is a Solana Pay style link (`solana:<seller>?amount=...&spl-token=...`).
+- The payment is a devnet USDC `transferChecked`. If the seller has no USDC account yet, the buyer's transaction creates it.
+- Phone features: camera scanning, saving to photos, and the Android share sheet.
+
+## Try it with one phone
+
+1. Install the APK and a wallet. **Solflare** is recommended, set to **devnet**.
+2. Make two wallet accounts: a buyer and a seller.
+3. Give the buyer devnet SOL (for fees) from [faucet.solana.com](https://faucet.solana.com) and devnet USDC from [faucet.circle.com](https://faucet.circle.com) (choose **Solana Devnet**).
+4. With the seller account active, connect in the **Wallet** tab. In **I'm selling**, enter a price and tap **Save QR**.
+5. In **Wallet**, disconnect. Switch to the buyer account and connect again.
+6. In **I'm paying**, tap **Pick QR from photos**, check the details, then **Pay now**.
+
+## Recommended wallet
+
+Use **Solflare** (set to devnet). Connect, sign in, message signing and USDC payments work with it.
+
+Phantom connects and signs in, but message signing and payments did not go through in my testing.
+
+## Known limits
+
+- Devnet only.
+- "Payment sent" means the wallet returned a signature. The app does not yet check on chain that it was confirmed.
+- Only the buyer gets a receipt. The seller checks their wallet.
+- The rate is fetched when the screen loads or the currency changes. It does not refresh on a timer, and a QR code does not expire.
+- The buyer sees the currency and rate written in the QR. The app does not re-check them.
+- On one home Wi-Fi network the app could not reach `api.devnet.solana.com`. Mobile data worked.
+
+## Run it from source
+
+You need Node 22, Android Studio (SDK and JDK) and an Android phone with USB or wireless debugging.
 
 ```bash
-npm run reset-project
-pnpm run reset-project
-bun run reset-project
-yarn reset-project
+git clone https://github.com/Dev-Jabbar/localpay.git
+cd localpay
+npm install
+npx expo run:android                      # development build
+npx expo run:android --variant release    # standalone APK
 ```
 
-Run it with the package manager you created the app with. The script writes the instructions it leaves behind for whichever one invoked it, so reaching for `npm` here in a pnpm app leaves you with a README telling you to run `npm`.
+**Windows:** the release build can fail with a `ninja: error: mkdir(...)` path length error. Add this line to the generated `android/app/build.gradle`, then build again:
 
-It lists what it is about to delete and asks before touching anything. What it keeps is the wiring — the crypto polyfill, the providers and the app config. What it deletes is everything built on top: the account screens, the network switcher and its read queries, the formatting helpers and the tests covering them.
-
-The switcher goes because `SeekerWalletProvider` takes a single cluster, so a blank app has no use for a list to pick from. `constants/app-config.ts` is rewritten to hold one cluster — carried over from whichever network was configured first, so a project already pointed at mainnet stays there — and `components/app-providers.tsx` passes it straight to the provider.
-
-`app/index.tsx` becomes an empty screen, `components/app-providers.test.tsx` is left behind so the suite still covers the wiring, the demo-only dependency is dropped from `package.json`, and the README is replaced with one describing what is left.
-
-Pass `--yes` to skip the prompt. npm needs a `--` separator to forward the flag; the others do not:
-
-```bash
-npm run reset-project -- --yes
-pnpm run reset-project --yes
+```gradle
+android { externalNativeBuild { cmake { buildStagingDirectory "C:/lc" } } }
 ```
 
-If you already know you want a blank app, pass `--reset-project` when you create the project and the reset runs for you,
-before dependencies are installed so the demo-only dependency never gets installed at all:
-
-```bash
-npx create-solana-dapp@latest my-app --template naira-charge --reset-project
-```
-
-## Testing
-
-Tests run on [Vitest](https://vitest.dev) with [React Native Testing Library](https://callstack.github.io/react-native-testing-library/). No emulator, device or wallet app is needed, so the whole suite runs in a couple of seconds and works in CI.
-
-```bash
-npm run test           # run once
-npm run test:watch     # re-run on change
-npm run test:coverage  # run once with a coverage report
-```
-
-`npm run ci` runs the suite alongside the type check, linter and formatter.
-
-### Three layers of tests
-
-L1 and L2 both run on every commit and need nothing but Node. L3 drives the built app on an emulator against a real wallet app, so it runs when you ask for it.
-
-| Layer  | Scope                                         | Example                                                                             |
-| ------ | --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **L1** | Pure functions, no React                      | [`ellipsify.test.ts`](utils/ellipsify.test.ts)                                      |
-| **L2** | Components and hooks, wallet transport mocked | [`account-feature-index.test.tsx`](features/account/account-feature-index.test.tsx) |
-| **L3** | The built app, a real emulator, a real wallet | [`e2e/fakewallet.sh`](e2e/fakewallet.sh)                                            |
-
-**L1** tests import a function and assert on its output — the formatting helpers in [`utils/`](utils) are the whole of it, because that is the whole of this template's logic that does not need React.
-
-Transaction building is deliberately _not_ tested at L1. Building the memo instruction is a single call into [`@solana-program/memo`](https://www.npmjs.com/package/@solana-program/memo); wrapping it in a function just to unit test it would only assert that a dependency and a template string work. What is worth pinning is that pressing the button hands the wallet the right instruction, and that is an L2 assertion. Extract a helper when a transaction grows logic of its own — branching, several instructions, computed amounts — and test it at L1 then.
-
-**L3** tests are the only ones that prove the app can actually talk to a wallet, because they are the only ones that do not mock the transport. They drive the emulator through `adb`, hand off to [fakewallet](https://github.com/solana-mobile/mobile-wallet-adapter), and come back — including the paths where the wallet declines or fails, which is where unhandled rejections hide. They need an emulator and a wallet APK, so they sit outside `npm run ci`; see [`e2e/README.md`](e2e/README.md).
-
-```bash
-npm run e2e
-```
-
-**L2** tests render real components and press real buttons. The only thing replaced is the Seeker Connect transport — `useSeekerWallet()` is mocked so that no wallet app is launched and no RPC request leaves the process:
-
-```tsx
-vi.mock('@/components/seeker-wallet-provider', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/components/seeker-wallet-provider')>()),
-  useSeekerWallet: () => wallet.current,
-}))
-```
-
-Everything else — `View`, `Text`, `Button`, React Query, the network provider — is the real implementation. Shared helpers live in [`test/test-utils.tsx`](test/test-utils.tsx): `renderWithProviders` wraps a tree in a fresh React Query client, and `createSeekerWalletMock` builds the stand-in wallet.
-
-### Writing tests
-
-A few conventions worth knowing before you add to the suite.
-
-**`render` is async.** React Native Testing Library v14 returns a promise from `render`, `fireEvent` and `rerender`. Await them, and query through the awaited result rather than the `screen` global:
-
-```tsx
-const screen = await renderWithProviders(<AccountFeatureIndex />)
-await fireEvent.press(screen.getByRole('button', { name: /sign transaction/i }))
-```
-
-The `screen` export is reassigned internally by `render`, which a static ESM import will not observe — so it stays stuck on the "render has not been called" stub. The awaited render result carries the same queries and always works.
-
-**Match button labels case-insensitively.** Android's `Button` uppercases its title, so the rendered text is `SIGN TRANSACTION`. A `/sign transaction/i` regex keeps tests readable and platform-independent. Anchor it (`/^connect$/i`) when one label is a substring of another.
-
-**Prefer roles over text.** `getByRole('button', { name: ... })` asserts the element is actually reachable by assistive technology, which `getByText` does not.
-
-### How it works
-
-[`vitest-native`](https://github.com/danfry1/vitest-native) makes React Native loadable under Vitest: it applies the Babel transform React Native's Flow-typed source needs and mocks the native module boundary. Configuration lives in [`vitest.config.mts`](vitest.config.mts).
-
-Tests execute the real `react-native` package rather than a reimplementation, so the rendered tree contains genuine host components (`RCTView`, `RCTText`) with real accessibility props. The platform is pinned to `android`, matching Mobile Wallet Adapter, and presets supply native mocks for Reanimated, Gesture Handler, Safe Area Context and Async Storage.
-
-The config file uses the `.mts` extension because this package is CommonJS; a plain `vitest.config.ts` would be loaded as CJS and fail.
-
-> React Native Testing Library v14 requires Node 22.13 or newer.
+**Your own proxy:** deploy `proxy/worker.js` as a Cloudflare Worker, add the secret `CG_KEY` (see `.env.example`), and set `RATE_URL` in `components/use-usdc-rate.ts`.
