@@ -53,7 +53,7 @@ The exchange rate is the core of the app: without it there is no USDC amount and
 
 Use **Solflare** (set to devnet). Connect, sign in, message signing and USDC payments work with it.
 
-Phantom connects and signs in, but message signing and payments did not go through in my testing.
+Phantom is not yet supported for payments.
 
 ## Known limits
 
