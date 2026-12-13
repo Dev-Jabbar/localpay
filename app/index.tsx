@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import React from 'react'
 import { appStyles } from '@/constants/app-styles'
 import { NairaAmount } from '@/components/naira-amount'
+import { PayUsdc } from '@/components/pay-usdc'
 
 export default function HomeScreen() {
   return (
@@ -21,6 +22,7 @@ export default function HomeScreen() {
           </Text>
         </View>
         <NairaAmount />
+        <PayUsdc />
         <AccountFeatureIndex />
         <NetworkFeatureIndex />
       </View>
