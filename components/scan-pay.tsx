@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { CameraView, useCameraPermissions } from 'expo-camera'
+import { CameraView, scanFromURLAsync, useCameraPermissions } from 'expo-camera'
+import * as ImagePicker from 'expo-image-picker'
 import { address } from '@solana/kit'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { buildUsdcTransfer, USDC_MINT } from '@/components/usdc-transfer'
@@ -89,6 +90,18 @@ export function ScanPay({ active, symbol }: { active: boolean; symbol: string })
     setError('')
     setScanning(true)
   }
+  async function pick() {
+    try {
+      setError('')
+      const photo = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] })
+      if (photo.canceled) return
+      const found = await scanFromURLAsync(photo.assets[0].uri, ['qr'])
+      if (!found.length) return setError('No QR code found in that picture')
+      load(found[0].data)
+    } catch (e: any) {
+      setError(e?.message ?? String(e))
+    }
+  }
   async function pay() {
     try {
       if (!account || !req) throw new Error('Connect your wallet in the Wallet tab first')
@@ -153,6 +166,7 @@ export function ScanPay({ active, symbol }: { active: boolean; symbol: string })
       ) : (
         <View style={{ gap: 8 }}>
           <Button title={scanning ? 'Stop scanning' : 'Scan QR to pay'} onPress={scanning ? () => setScanning(false) : start} />
+          <Button title="Pick QR from photos" light onPress={pick} />
           <Text style={s.link} onPress={() => setShowPaste(!showPaste)}>Paste a payment link instead</Text>
           {showPaste ? (
             <View style={{ gap: 8 }}>

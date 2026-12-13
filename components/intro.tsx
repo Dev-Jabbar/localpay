@@ -4,8 +4,8 @@ import { Coin, MarketWoman } from '@/components/localpay-art'
 import { C } from '@/components/theme'
 
 const STEPS = [
-  { title: 'Sell in your money', text: "Open I'm selling, pick your currency and type the price. Connect your wallet and your QR code appears." },
-  { title: 'Scan to pay', text: "The buyer opens I'm paying, taps Scan QR to pay and checks the amount before paying." },
+  { title: 'Sell in your money', text: "Open I'm selling, pick your currency and type the price. Connect your wallet and your QR code appears. Save it or send it to your buyer." },
+  { title: 'Scan to pay', text: "In I'm paying, scan the seller's QR, or pick a saved QR from your photos. Check the amount before you pay." },
   { title: 'Get a receipt', text: 'Approve in your wallet. You see the amount, rate and transaction signature. This test version uses devnet USDC, not real money.' },
 ]
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import QRCode from 'react-native-qrcode-svg'
+import { QrShare } from '@/components/qr-share'
 import { useUsdcRate } from '@/components/use-usdc-rate'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { USDC_MINT } from '@/components/usdc-transfer'
@@ -50,14 +50,7 @@ export function NairaAmount({ currency, onCurrency }: { currency: Currency; onCu
       </View>
       <Text style={s.usdc}>{usdc ? 'You receive ' + usdc + ' USDC' : 'Type your price'}</Text>
       </View>
-      {link ? (
-        <View style={s.qrBox}>
-          <View style={s.qr}>
-            <QRCode value={link} size={220} />
-          </View>
-          <Text style={s.scan}>Scan to pay with LocalPay</Text>
-        </View>
-      ) : null}
+      {link ? <QrShare link={link} /> : null}
       {usdc && !account ? <Text style={s.warn}>Open the Wallet tab and connect to show your QR code.</Text> : null}
       <Text style={s.small}>{rate ? '1 USDC = ' + symbol + rate + '\n' + new Date(at).toLocaleString() : error || 'Getting the live rate...'}</Text>
       <Text style={s.small}>Data by Coingecko API</Text>
