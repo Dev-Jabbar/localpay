@@ -7,6 +7,7 @@ import React from 'react'
 import { appStyles } from '@/constants/app-styles'
 import { NairaAmount } from '@/components/naira-amount'
 import { PayUsdc } from '@/components/pay-usdc'
+import { ScanPay } from '@/components/scan-pay'
 
 export default function HomeScreen() {
   return (
@@ -23,6 +24,7 @@ export default function HomeScreen() {
         </View>
         <NairaAmount />
         <PayUsdc />
+        <ScanPay />
         <AccountFeatureIndex />
         <NetworkFeatureIndex />
       </ScrollView>
