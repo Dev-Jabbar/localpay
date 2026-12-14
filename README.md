@@ -4,7 +4,7 @@
 
 LocalPay is an Android app for a seller who thinks in local currency and a buyer who holds USDC. The seller types a price (for example ₦1500), the app converts it at the live rate and shows a Solana Pay QR code, and the buyer scans it and pays from their own wallet. It runs on **Solana devnet** with test tokens, not real money.
 
-**[Download the APK](https://github.com/Dev-Jabbar/localpay/releases/latest/download/localpay.apk)** (about 162 MB)
+**[Download the APK](https://github.com/Dev-Jabbar/localpay/releases/latest/download/localpay.apk)** (about 27 MB, for 64-bit ARM Android phones)
 
 ## Screenshots
 
