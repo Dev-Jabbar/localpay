@@ -15,7 +15,7 @@ LocalPay is an Android app for a seller who thinks in local currency and a buyer
 ## What it does
 
 - Prices in NGN, USD, EUR, GBP, CNY or INR
-- Seller QR code that can be saved to the phone or sent to a buyer
+- Seller QR code that can be saved to the phone, sent to a buyer, or shared as a copied payment link
 - Buyer can scan with the camera, pick a saved QR from photos, or paste the payment link
 - Payment screen showing the amount, currency, rate and both addresses before paying
 - Buyer receipt with amount, rate, time and transaction signature
@@ -45,9 +45,9 @@ The exchange rate is the core of the app: without it there is no USDC amount and
 1. Install the APK and a wallet. **Solflare** is recommended, set to **devnet**.
 2. Make two wallet accounts: a buyer and a seller.
 3. Give the buyer devnet SOL (for fees) from [faucet.solana.com](https://faucet.solana.com) and devnet USDC from [faucet.circle.com](https://faucet.circle.com) (choose **Solana Devnet**).
-4. With the seller account active, connect in the **Wallet** tab. In **I'm selling**, enter a price and tap **Save QR**.
+4. With the seller account active, connect in the **Wallet** tab. In **I'm selling**, enter a price and tap **Save QR** (or **Copy payment link** to send the link as text).
 5. In **Wallet**, disconnect. Switch to the buyer account and connect again.
-6. In **I'm paying**, tap **Pick QR from photos**, check the details, then **Pay now**.
+6. In **I'm paying**, tap **Pick QR from photos** (or **Paste a payment link instead**), check the details, then **Pay now**.
 
 ## Recommended wallet
 
@@ -64,6 +64,16 @@ Phantom is not yet supported for payments.
 - The buyer sees the currency and rate written in the QR. The app does not re-check them.
 - On one home Wi-Fi network the app could not reach `api.devnet.solana.com`. Mobile data worked.
 
+## How the payment link works
+
+The QR code is a Solana Pay style link drawn as a picture:
+
+```
+solana:<seller wallet>?amount=<USDC>&spl-token=<devnet USDC mint>&label=LocalPay&message=NGN 1500 at 1376.27
+```
+
+The buyer's app checks that it is a `solana:` link for the devnet USDC mint with an amount above zero, shows the amount and rate, then builds the USDC transfer for the buyer's wallet to approve.
+
 ## Run it from source
 
 You need Node 22, Android Studio (SDK and JDK) and an Android phone with USB or wireless debugging.
@@ -74,6 +84,9 @@ cd localpay
 npm install
 npx expo run:android                      # development build
 npx expo run:android --variant release    # standalone APK
+
+# smaller APK (64-bit ARM only), after the first build:
+cd android && ./gradlew assembleRelease -x lint -x test -PreactNativeArchitectures=arm64-v8a -Pexpo.useLegacyPackaging=true
 ```
 
 **Windows:** the release build can fail with a `ninja: error: mkdir(...)` path length error. Add this line to the generated `android/app/build.gradle`, then build again:
